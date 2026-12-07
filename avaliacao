@@ -1,0 +1,9 @@
+Comentários sobre as atividades da unidade 01.
+
+1 - A main não está atualizada.
+2 - A tag é em cima da main.
+3 - Ao fazer o commit, vocês colocaram o numero da issue no comentário do commit? Não encontrei.
+4 - O dockerfile não está na develop, faltou o merge da branch que criou o arquivo para a Develop.
+5 - O changelog está vazio na develop. Vocês escreveram direto na TAG de release?
+6 - Faltou adicionar a rule para a main.
+
