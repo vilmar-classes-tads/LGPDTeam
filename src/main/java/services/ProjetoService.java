@@ -6,11 +6,8 @@ import models.entities.MembroEquipe;
 import models.entities.Projeto;
 import org.springframework.stereotype.Service;
 import repository.ProjetoRepository;
-import validations.CpfValidator;
+import validations.MembroEquipeValidator;
 import validations.ProjetoValidator;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Responsabilidade única (SRP): orquestração do fluxo de casos de uso de Projeto.
@@ -110,35 +107,12 @@ public class ProjetoService {
 
     /**
      * Issue 3: adiciona um membro (e seu plano de trabalho) à equipe do projeto.
+     * Ordem das regras: projeto editável -> dados do membro válidos -> limite de planos.
      */
     public void adicionarMembro(Projeto projeto, MembroEquipe membro) {
         editarProjeto(projeto);
 
-        Map<String, String> erros = new LinkedHashMap<>();
-        if (membro.getNome() == null || membro.getNome().isBlank()) {
-            erros.put("nome", "Nome do membro é obrigatório.");
-        }
-        if (membro.getCpf() == null || !CpfValidator.isValid(membro.getCpf())) {
-            erros.put("cpf", "CPF inválido. Deve conter 11 dígitos numéricos.");
-        } else {
-            for (MembroEquipe m : projeto.getMembros()) {
-                if (CpfValidator.normalizar(m.getCpf()).equals(CpfValidator.normalizar(membro.getCpf()))) {
-                    erros.put("cpf", "CPF já vinculado à equipe deste projeto.");
-                }
-            }
-        }
-        if (membro.getFuncao() == null || membro.getFuncao().isBlank()) {
-            erros.put("funcao", "Função do membro é obrigatória.");
-        }
-        if (membro.getCargaHoraria() <= 0) {
-            erros.put("cargaHoraria", "A carga horária deve ser maior que zero.");
-        }
-        if (membro.getPlanoTrabalho() == null || membro.getPlanoTrabalho().isBlank()) {
-            erros.put("planoTrabalho", "O plano de trabalho é obrigatório.");
-        }
-        if (!erros.isEmpty()) {
-            throw new ValidacaoException(erros);
-        }
+        MembroEquipeValidator.validarOuLancar(membro, projeto);
 
         if (projeto.getQuantidadePlanos() >= LIMITE_PLANOS) {
             throw new LimitePlanosExcedidoException(LIMITE_PLANOS);

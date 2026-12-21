@@ -1,5 +1,7 @@
 package models.entities;
 
+import validations.CpfValidator;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -144,10 +146,14 @@ public class Projeto {
         membros.add(membro);
     }
 
+    public boolean possuiMembro(String cpf) {
+        String alvo = CpfValidator.normalizar(cpf);
+        return membros.stream().anyMatch(m -> CpfValidator.normalizar(m.getCpf()).equals(alvo));
+    }
+
     public boolean removerMembro(String cpf) {
-        String alvo = cpf == null ? "" : cpf.replaceAll("[.\\-\\s]", "");
-        return membros.removeIf(m -> m.getCpf() != null
-                && m.getCpf().replaceAll("[.\\-\\s]", "").equals(alvo));
+        String alvo = CpfValidator.normalizar(cpf);
+        return membros.removeIf(m -> CpfValidator.normalizar(m.getCpf()).equals(alvo));
     }
 
     public int getQuantidadePlanos() {
