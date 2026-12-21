@@ -144,6 +144,12 @@ public class Projeto {
         membros.add(membro);
     }
 
+    public boolean removerMembro(String cpf) {
+        String alvo = cpf == null ? "" : cpf.replaceAll("[.\\-\\s]", "");
+        return membros.removeIf(m -> m.getCpf() != null
+                && m.getCpf().replaceAll("[.\\-\\s]", "").equals(alvo));
+    }
+
     public int getQuantidadePlanos() {
         return membros.size();
     }
