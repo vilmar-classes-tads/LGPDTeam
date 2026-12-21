@@ -1,5 +1,9 @@
 package models.entities;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class Projeto {
 
     public static final String STATUS_RASCUNHO = "Rascunho";
@@ -15,6 +19,7 @@ public class Projeto {
     private String ods;
     private boolean aceiteTermoCompromisso;
     private String status;
+    private List<MembroEquipe> membros = new ArrayList<>();
 
     public Projeto() {
         this.status = STATUS_RASCUNHO;
@@ -131,6 +136,18 @@ public class Projeto {
         this.status = status;
     }
 
+    public List<MembroEquipe> getMembros() {
+        return Collections.unmodifiableList(membros);
+    }
+
+    public void adicionarMembro(MembroEquipe membro) {
+        membros.add(membro);
+    }
+
+    public int getQuantidadePlanos() {
+        return membros.size();
+    }
+
     public Projeto selfReplicate() {
         Projeto p = new Projeto();
         p.setTitulo(this.titulo);
@@ -142,6 +159,9 @@ public class Projeto {
         p.setOds(this.ods);
         p.setAceiteTermoCompromisso(this.aceiteTermoCompromisso);
         p.setStatus(this.status);
+        for (MembroEquipe m : this.membros) {
+            p.adicionarMembro(m.selfReplicate());
+        }
         return p;
     }
 }

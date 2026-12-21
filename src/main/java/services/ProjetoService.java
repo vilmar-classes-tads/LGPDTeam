@@ -1,6 +1,8 @@
 package services;
 
+import exceptions.LimitePlanosExcedidoException;
 import exceptions.ValidacaoException;
+import models.entities.MembroEquipe;
 import models.entities.Projeto;
 import org.springframework.stereotype.Service;
 import repository.ProjetoRepository;
@@ -12,6 +14,8 @@ import validations.ProjetoValidator;
  */
 @Service
 public class ProjetoService {
+
+    public static final int LIMITE_PLANOS = 4;
 
     private final ProjetoRepository repository;
     private final ProjetoValidator validator;
@@ -98,5 +102,18 @@ public class ProjetoService {
                 projeto != null ? projeto.getStatus() : null
         );
         editarProjeto(projeto, dadosAtualizados);
+    }
+
+    /**
+     * Issue 3: adiciona um membro (e seu plano de trabalho) à equipe do projeto.
+     */
+    public void adicionarMembro(Projeto projeto, MembroEquipe membro) {
+        if (projeto.getQuantidadePlanos() >= LIMITE_PLANOS) {
+            throw new LimitePlanosExcedidoException(LIMITE_PLANOS);
+        }
+        projeto.adicionarMembro(membro);
+        if (repository != null) {
+            repository.update(projeto);
+        }
     }
 }
