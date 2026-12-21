@@ -11,6 +11,7 @@ public class Projeto {
     public static final String STATUS_RASCUNHO = "Rascunho";
     public static final String STATUS_EM_CORRECAO = "Em Correção";
     public static final String STATUS_SUBMETIDO = "Submetido";
+    public static final String STATUS_APROVADO = "Aprovado";
 
     private String titulo;
     private String resumo;
@@ -21,7 +22,9 @@ public class Projeto {
     private String ods;
     private boolean aceiteTermoCompromisso;
     private String status;
+    private String edital;
     private List<MembroEquipe> membros = new ArrayList<>();
+    private List<String> anexos = new ArrayList<>();
 
     public Projeto() {
         this.status = STATUS_RASCUNHO;
@@ -138,6 +141,22 @@ public class Projeto {
         this.status = status;
     }
 
+    public String getEdital() {
+        return edital;
+    }
+
+    public void setEdital(String edital) {
+        this.edital = edital;
+    }
+
+    public List<String> getAnexos() {
+        return Collections.unmodifiableList(anexos);
+    }
+
+    public void adicionarAnexo(String nomeArquivo) {
+        anexos.add(nomeArquivo);
+    }
+
     public List<MembroEquipe> getMembros() {
         return Collections.unmodifiableList(membros);
     }
@@ -171,6 +190,10 @@ public class Projeto {
         p.setOds(this.ods);
         p.setAceiteTermoCompromisso(this.aceiteTermoCompromisso);
         p.setStatus(this.status);
+        p.setEdital(this.edital);
+        for (String anexo : this.anexos) {
+            p.adicionarAnexo(anexo);
+        }
         for (MembroEquipe m : this.membros) {
             p.adicionarMembro(m.selfReplicate());
         }
